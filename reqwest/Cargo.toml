@@ -1,0 +1,50 @@
+# Copyright 2026 MonoTelemetry Developers
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+[package]
+name = "propagation-reqwest"
+version = "0.0.1"
+
+description = "W3C Baggage and Trace Context propagation for reqwest clients."
+documentation = "https://docs.rs/propagation-reqwest"
+keywords = ["tracecontext", "baggage", "reqwest"]
+
+categories = ["asynchronous", "web-programming"]
+
+edition.workspace = true
+homepage.workspace = true
+license.workspace = true
+readme = "README.md"
+repository.workspace = true
+rust-version.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+async-trait = { workspace = true }
+http = { workspace = true }
+propagation.workspace = true
+reqwest-middleware = { workspace = true }
+scopes.workspace = true
+
+[dev-dependencies]
+baggage.workspace = true
+reqwest = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }
+tracecontext.workspace = true
+
+[lints]
+workspace = true
