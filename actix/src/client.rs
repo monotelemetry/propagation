@@ -87,12 +87,12 @@ impl<S: Service<ConnectRequest>> Service<ConnectRequest> for ClientPropagation<S
 impl ClientPropagation {
     /// Enables or disables W3C Baggage. Enabled by default.
     pub fn baggage(mut self, enabled: bool) -> Self {
-        self.protocols.baggage = enabled;
+        self.protocols = self.protocols.baggage(enabled);
         self
     }
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.protocols.trace_context = enabled;
+        self.protocols = self.protocols.trace_context(enabled);
         self
     }
 }

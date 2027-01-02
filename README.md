@@ -6,7 +6,7 @@ Both protocols are enabled by default. If a tracing library handles Trace Contex
 
 ```rust
 let incoming = propagation_tower::server_layer().trace_context(false);
-let outgoing = propagation_reqwest::client(reqwest::Client::builder())
+let outgoing = propagation_reqwest::client()
     .trace_context(false)
     .build()?;
 ```

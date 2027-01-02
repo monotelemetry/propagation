@@ -10,12 +10,12 @@ cargo add propagation-reqwest reqwest@0.13
 use propagation_reqwest::client;
 
 async fn upload_status() -> Result<reqwest::StatusCode, Box<dyn std::error::Error>> {
-    let client = client(reqwest::Client::builder()).build()?;
+    let client = client().build()?;
     let response = client.get("https://files.internal/uploads").send().await?;
     Ok(response.status())
 }
 ```
 
-Replace `files.internal` with your trusted service. The middleware reads the active scope when the request runs. The client follows only same-origin redirects. For a custom middleware stack, disable redirects on the underlying client and add `propagation_reqwest::ClientPropagation` after any tracing middleware.
+Replace `files.internal` with your trusted service. The middleware reads the active scope when the request runs. The default client follows same-origin redirects and returns the 3xx response when the origin changes. For a custom client, disable redirects or restrict them to the same origin. Add `propagation_reqwest::client()` to your `reqwest-middleware` stack after tracing middleware. It preserves the underlying client’s redirect policy.
 
 Both protocols are enabled by default. Use `.baggage(false)` or `.trace_context(false)` to let another middleware handle that protocol.

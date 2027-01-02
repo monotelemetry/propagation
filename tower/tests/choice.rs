@@ -14,15 +14,20 @@
 
 use std::convert::Infallible;
 
+use baggage::Baggage;
 use http::Request;
 use http::Response;
 use http_body_util::BodyExt;
 use http_body_util::Empty;
 use propagation_tower::server_layer;
+use scopes::Scope;
 use tower::Layer;
 use tower::ServiceExt;
 use tower::service_fn;
+use tracecontext::TraceContext;
+
 const P: &str = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+
 fn req() -> Request<()> {
     Request::builder()
         .header("traceparent", P)
@@ -30,11 +35,17 @@ fn req() -> Request<()> {
         .body(())
         .unwrap()
 }
+
 fn fields() -> (bool, bool) {
-    let b = baggage::Baggage::current().get("file_id") == Some("F42");
-    let t = tracecontext::propagation::trace_id(&scopes::Scope::current()) == Some(&P[3..35]);
-    (b, t)
+    let scope = Scope::current();
+    let baggage = Baggage::from_scope(&scope);
+    let trace = TraceContext::from_scope(&scope);
+    (
+        baggage.is_some_and(|bag| bag.get("file_id") == Some("F42")),
+        trace.is_some_and(|t| t.traceparent() == P),
+    )
 }
+
 #[tokio::test(flavor = "current_thread")]
 async fn only_enabled_protocols_are_bound_while_polling() {
     for (protocol, expected) in [

@@ -63,18 +63,19 @@ pub struct Propagator {
 impl Propagator {
     /// Enables or disables W3C Baggage. Enabled by default.
     pub fn baggage(mut self, enabled: bool) -> Self {
-        self.protocols.baggage = enabled;
+        self.protocols = self.protocols.baggage(enabled);
         self
     }
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.protocols.trace_context = enabled;
+        self.protocols = self.protocols.trace_context(enabled);
         self
     }
 }
 
-/// Builds an awc client with automatic redirects disabled. Call this inside the Actix worker
-/// that will use the client.
+/// Call [`ClientPropagation::build`] inside the Actix worker to create a client with
+/// redirects disabled. If you pass this middleware to `wrap` instead, call
+/// `disable_redirects` on the awc builder yourself.
 ///
 /// ```rust
 /// async fn fetch() {

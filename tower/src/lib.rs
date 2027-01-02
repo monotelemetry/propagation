@@ -62,14 +62,15 @@ pub fn client_layer() -> ClientLayer {
 }
 
 impl ClientLayer {
-    /// Merges missing Baggage fields into an outgoing request and preserves explicit trace headers.
+    /// Merges missing Baggage fields from the current scope and preserves explicit trace headers.
+    /// If the transport follows redirects, check each destination before forwarding headers.
     ///
     /// ```rust
     /// use baggage::Baggage;
     /// use http::Request;
-    /// use scopes::Binding;
+    /// use scopes::Scope;
     ///
-    /// let _file = Binding::from(Baggage::from([("file_id", "F42")])).bind();
+    /// let _file = Scope::bind(Baggage::from_iter([("file_id", "F42")]));
     /// let mut request = Request::new(());
     /// propagation_tower::client_layer().inject_request(&mut request);
     /// assert_eq!(request.headers()["baggage"], "file_id=F42");
@@ -99,12 +100,12 @@ pub struct ServerLayer {
 impl ServerLayer {
     /// Enables or disables W3C Baggage. Enabled by default.
     pub fn baggage(mut self, enabled: bool) -> Self {
-        self.protocols.baggage = enabled;
+        self.protocols = self.protocols.baggage(enabled);
         self
     }
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.protocols.trace_context = enabled;
+        self.protocols = self.protocols.trace_context(enabled);
         self
     }
 }
@@ -132,12 +133,12 @@ pub struct ClientLayer {
 impl ClientLayer {
     /// Enables or disables W3C Baggage. Enabled by default.
     pub fn baggage(mut self, enabled: bool) -> Self {
-        self.protocols.baggage = enabled;
+        self.protocols = self.protocols.baggage(enabled);
         self
     }
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.protocols.trace_context = enabled;
+        self.protocols = self.protocols.trace_context(enabled);
         self
     }
 }

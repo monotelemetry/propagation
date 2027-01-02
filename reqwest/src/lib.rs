@@ -30,50 +30,54 @@ use reqwest_middleware::reqwest::Response;
 use reqwest_middleware::reqwest::redirect::Policy;
 use scopes::Scope;
 
-/// Builds a client that propagates Baggage and Trace Context and replaces the builder’s
-/// redirect policy to follow only same-origin redirects.
-///
-/// # Errors
-///
-/// Returns the reqwest error if client initialization fails.
+/// Configures a client for trusted destinations with both protocols enabled.
 ///
 /// ```rust
-/// let builder = reqwest::Client::builder().timeout(std::time::Duration::from_secs(5));
-/// let client = propagation_reqwest::client(builder).build()?;
+/// let client = propagation_reqwest::client().trace_context(false).build()?;
 /// # Ok::<(), reqwest::Error>(())
 /// ```
-pub fn client(builder: reqwest::ClientBuilder) -> ClientBuilder {
-    ClientBuilder {
-        builder,
-        middleware: ClientPropagation::default(),
-    }
-}
-/// Configures a client for trusted destinations.
-pub struct ClientBuilder {
-    builder: reqwest::ClientBuilder,
-    middleware: ClientPropagation,
+pub fn client() -> ClientPropagation {
+    ClientPropagation::default()
 }
 
-impl ClientBuilder {
+/// Injects W3C headers after preceding middleware has run. When building the
+/// client yourself, disable redirects or limit them to the same origin.
+///
+/// ```rust
+/// use reqwest_middleware::ClientBuilder;
+///
+/// let http = reqwest::Client::builder()
+///     .redirect(reqwest::redirect::Policy::none())
+///     .build()?;
+/// let client = ClientBuilder::new(http)
+///     .with(propagation_reqwest::client())
+///     .build();
+/// # Ok::<(), reqwest::Error>(())
+/// ```
+#[derive(Clone, Copy, Default)]
+pub struct ClientPropagation {
+    protocols: Protocols,
+}
+impl ClientPropagation {
     /// Enables or disables W3C Baggage. Enabled by default.
     pub fn baggage(mut self, enabled: bool) -> Self {
-        self.middleware.protocols.baggage = enabled;
+        self.protocols = self.protocols.baggage(enabled);
         self
     }
+
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.middleware.protocols.trace_context = enabled;
+        self.protocols = self.protocols.trace_context(enabled);
         self
     }
-}
 
-impl ClientBuilder {
-    /// Builds the client, limiting redirects to the original origin when forwarding.
+    /// Builds a client that follows same-origin redirects up to reqwest's default
+    /// limit and returns the 3xx response when the origin changes.
+    ///
+    /// # Errors
+    ///
+    /// Returns the reqwest error if client initialization fails.
     pub fn build(self) -> std::result::Result<ClientWithMiddleware, reqwest::Error> {
-        let builder = self.builder;
-        if !self.middleware.protocols.trace_context && !self.middleware.protocols.baggage {
-            return Ok(reqwest_middleware::ClientBuilder::new(builder.build()?).build());
-        }
         let policy = Policy::custom(|attempt| {
             if attempt
                 .previous()
@@ -85,40 +89,10 @@ impl ClientBuilder {
                 attempt.stop()
             }
         });
-        let client = builder.redirect(policy).build()?;
+        let client = reqwest::Client::builder().redirect(policy).build()?;
         Ok(reqwest_middleware::ClientBuilder::new(client)
-            .with(self.middleware)
+            .with(self)
             .build())
-    }
-}
-/// Injects W3C headers after preceding middleware has run. When building the
-/// client yourself, disable redirects or limit them to the same origin.
-///
-/// ```rust
-/// use reqwest_middleware::ClientBuilder;
-///
-/// let http = reqwest::Client::builder()
-///     .redirect(reqwest::redirect::Policy::none())
-///     .build()?;
-/// let client = ClientBuilder::new(http)
-///     .with(propagation_reqwest::ClientPropagation::default())
-///     .build();
-/// # Ok::<(), reqwest::Error>(())
-/// ```
-#[derive(Clone, Copy, Default)]
-pub struct ClientPropagation {
-    protocols: Protocols,
-}
-impl ClientPropagation {
-    /// Enables or disables W3C Baggage. Enabled by default.
-    pub fn baggage(mut self, enabled: bool) -> Self {
-        self.protocols.baggage = enabled;
-        self
-    }
-    /// Enables or disables W3C Trace Context. Enabled by default.
-    pub fn trace_context(mut self, enabled: bool) -> Self {
-        self.protocols.trace_context = enabled;
-        self
     }
 }
 
