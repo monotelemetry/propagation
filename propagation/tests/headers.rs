@@ -133,7 +133,7 @@ fn disabled_protocols_skip_the_carrier_and_preserve_bindings() {
     let trace = TraceContext::from_headers(PARENT, None).unwrap();
     let base = Scope::new()
         .with(trace.clone())
-        .with(Baggage::from([("team", "local")]));
+        .with(Baggage::from_iter([("team", "local")]));
     let protocols = Protocols::default().baggage(false).trace_context(false);
     let skip = |_: &'static str| -> Option<&'static [u8]> { unreachable!() };
     let scope = protocols.receive(&base, skip);

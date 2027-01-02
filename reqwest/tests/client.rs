@@ -21,7 +21,7 @@ use scopes::ScopedExt;
 
 #[tokio::test]
 async fn protocol_selection_controls_outgoing_headers() {
-    let base = scopes::Scope::current().with(baggage::Baggage::from([("file_id", "F42")]));
+    let base = scopes::Scope::current().with(baggage::Baggage::from_iter([("file_id", "F42")]));
     let parent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
     let request = base.with(tracecontext::TraceContext::from_headers(parent, None).unwrap());
     for (cfg, b, t) in [

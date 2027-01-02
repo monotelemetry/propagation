@@ -69,7 +69,7 @@ impl ClientLayer {
     /// use http::Request;
     /// use scopes::Scope;
     ///
-    /// let _file = Scope::bind(Baggage::from([("file_id", "F42")]));
+    /// let _file = Scope::bind(Baggage::from_iter([("file_id", "F42")]));
     /// let mut request = Request::new(());
     /// propagation_tower::client_layer().inject_request(&mut request);
     /// assert_eq!(request.headers()["baggage"], "file_id=F42");
