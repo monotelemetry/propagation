@@ -29,7 +29,7 @@ actix-service = { version = "2.1.1" }
 actix-web = { version = "4.23.0", default-features = false }
 async-trait = { version = "0.1.92" }
 awc = { version = "3.11.0", default-features = false }
-baggage = { version = "0.0.4", git = "https://github.com/monotelemetry/baggage", rev = "11c37b4e0ab20752ca4fa10d6c0f860cf0a38ab4", features = [
+baggage = { version = "0.0.4", git = "https://github.com/monotelemetry/baggage", rev = "fbdac97459c238fc124d5b87736bdb70b733207a", features = [
   "propagation",
 ] }
 http = { version = "1.6.0" }
@@ -45,7 +45,7 @@ tokio = { version = "1.53.3", default-features = false }
 tower = { version = "0.5.3", default-features = false }
 tower-layer = { version = "0.3.3" }
 tower-service = { version = "0.3.3" }
-tracecontext = { version = "0.0.2", git = "https://github.com/monotelemetry/tracecontext", rev = "b6b18b3b0610bf4f30f57d82d3ddc367889552d4", features = [
+tracecontext = { version = "0.0.2", git = "https://github.com/monotelemetry/tracecontext", rev = "b7b700d258a0db67f95ea08cbe246238500f1846", features = [
   "propagation",
 ] }
 
