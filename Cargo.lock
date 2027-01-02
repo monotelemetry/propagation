@@ -246,7 +246,7 @@ dependencies = [
 [[package]]
 name = "baggage"
 version = "0.0.4"
-source = "git+https://github.com/monotelemetry/baggage?rev=ac37b4f3b2480975e3e4da409cf9b430d26a30ac#ac37b4f3b2480975e3e4da409cf9b430d26a30ac"
+source = "git+https://github.com/monotelemetry/baggage?rev=11c37b4e0ab20752ca4fa10d6c0f860cf0a38ab4#11c37b4e0ab20752ca4fa10d6c0f860cf0a38ab4"
 dependencies = [
  "scopes",
 ]
