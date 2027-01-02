@@ -65,13 +65,17 @@ impl Protocols {
         let mut scope = base.clone();
         if self.baggage
             && let Ok(mut incoming) = Baggage::extract(values(BAGGAGE))
+            && !incoming.is_empty()
         {
-            let local = Baggage::from_scope(base);
-            incoming.retain(|k, _| local.get(k).is_none());
-            if !incoming.is_empty() {
-                let mut merged = local.clone();
-                merged.extend_from(&incoming);
-                scope = scope.with(merged);
+            if let Some(local) = Baggage::from_scope(base) {
+                incoming.retain(|k, _| local.get(k).is_none());
+                if !incoming.is_empty() {
+                    let mut merged = local.clone();
+                    merged.extend_from(&incoming);
+                    scope = scope.with(merged);
+                }
+            } else {
+                scope = scope.with(incoming);
             }
         }
         if self.trace_context {
@@ -106,7 +110,9 @@ impl Protocols {
             }
         }
         if self.baggage
-            && let Some(value) = Baggage::from_scope(scope).merge_headers(values(BAGGAGE))
+            && let Some(value) = Baggage::from_scope(scope)
+                .unwrap_or(&Baggage::new())
+                .merge_headers(values(BAGGAGE))
         {
             headers.push((BAGGAGE, Cow::Owned(value)));
         }

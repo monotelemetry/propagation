@@ -41,7 +41,7 @@ fn fields() -> (bool, bool) {
     let baggage = Baggage::from_scope(&scope);
     let trace = TraceContext::from_scope(&scope);
     (
-        baggage.get("file_id") == Some("F42"),
+        baggage.is_some_and(|bag| bag.get("file_id") == Some("F42")),
         trace.is_some_and(|t| t.traceparent() == P),
     )
 }

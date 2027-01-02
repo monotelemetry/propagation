@@ -28,11 +28,11 @@ fn local_baggage_wins_on_receive_and_existing_members_win_on_inject() {
     let received = protocols.receive(&outer, |key| {
         (key == "baggage").then_some(b"tenant=remote,file=42;flag".as_slice())
     });
-    assert_eq!(Baggage::from_scope(&outer).get("file"), None);
+    assert_eq!(Baggage::from_scope(&outer).unwrap().get("file"), None);
     {
         let _inner = received.enter();
         assert_eq!(
-            Baggage::current().to_header().unwrap(),
+            Baggage::current().unwrap().to_header().unwrap(),
             "tenant=local;tag,file=42;flag"
         );
         let headers = protocols.inject(&received, |key| {
@@ -48,7 +48,21 @@ fn local_baggage_wins_on_receive_and_existing_members_win_on_inject() {
                 .is_empty()
         );
     }
-    assert_eq!(Baggage::current().get("file"), None);
+    assert_eq!(Baggage::current().unwrap().get("file"), None);
+}
+
+#[test]
+fn receiving_no_valid_members_preserves_the_baggage_binding() {
+    let protocols = Protocols::default().trace_context(false);
+    let unbound = Scope::new();
+    let empty = unbound.with(Baggage::new());
+    for header in [None, Some(""), Some("invalid")] {
+        let values = |_| header.map(str::as_bytes);
+        let request = protocols.receive(&unbound, values);
+        assert_eq!(Baggage::from_scope(&request), None);
+        let request = protocols.receive(&empty, values);
+        assert_eq!(Baggage::from_scope(&request), Some(&Baggage::new()));
+    }
 }
 
 #[test]
@@ -124,6 +138,9 @@ fn disabled_protocols_skip_the_carrier_and_preserve_bindings() {
     let skip = |_: &'static str| -> Option<&'static [u8]> { unreachable!() };
     let scope = protocols.receive(&base, skip);
     assert_eq!(TraceContext::from_scope(&scope), Some(&trace));
-    assert_eq!(Baggage::from_scope(&scope).get("team"), Some("local"));
+    assert_eq!(
+        Baggage::from_scope(&scope).unwrap().get("team"),
+        Some("local")
+    );
     assert!(protocols.inject(&scope, skip).is_empty());
 }

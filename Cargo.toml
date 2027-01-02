@@ -29,7 +29,7 @@ actix-service = { version = "2.1.1" }
 actix-web = { version = "4.23.0", default-features = false }
 async-trait = { version = "0.1.92" }
 awc = { version = "3.11.0", default-features = false }
-baggage = { version = "0.0.4", git = "https://github.com/monotelemetry/baggage", rev = "8c404de708b21acf15e88e749af9dd4610dcc20d", features = [
+baggage = { version = "0.0.4", git = "https://github.com/monotelemetry/baggage", rev = "110ffb58c538d25125f410ea7c26c1890f88913c", features = [
   "scopes",
 ] }
 http = { version = "1.6.0" }
