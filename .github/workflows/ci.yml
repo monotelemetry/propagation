@@ -63,3 +63,19 @@ jobs:
           RUSTDOCFLAGS: -Dwarnings
       - run: rustup toolchain install 1.91.0 --profile minimal --no-self-update
       - run: cargo +1.91.0 check --locked --workspace --exclude propagation-actix
+      - name: Check fresh downstream projects at each crate's minimum Rust version
+        shell: bash
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/downstream-target"
+          cargo metadata --locked --no-deps --format-version 1 |
+            jq -r '.packages[] | [.name, .rust_version, .manifest_path] | @tsv' |
+            while read -r name msrv manifest; do
+              rustup toolchain install "$msrv" --profile minimal --no-self-update --no-update
+              project=$(mktemp -d)
+              cargo +"$msrv" init --lib --vcs none --name consumer "$project"
+              echo "$name = { path = \"$(dirname "$manifest")\" }" >> "$project/Cargo.toml"
+              cargo +"$msrv" check --manifest-path "$project/Cargo.toml"
+              if [ "$name" = propagation-actix ]; then
+                cargo +"$msrv" check --manifest-path "$project/Cargo.toml" --features propagation-actix/awc
+              fi
+            done

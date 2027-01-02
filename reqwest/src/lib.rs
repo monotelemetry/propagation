@@ -30,12 +30,8 @@ use reqwest_middleware::reqwest::Response;
 use reqwest_middleware::reqwest::redirect::Policy;
 use scopes::Scope;
 
-/// Builds a client that propagates Baggage and Trace Context and replaces the builder’s
-/// redirect policy to follow only same-origin redirects.
-///
-/// # Errors
-///
-/// Returns the reqwest error if client initialization fails.
+/// Wraps a `reqwest::ClientBuilder` with Baggage and Trace Context propagation.
+/// Call [`ClientBuilder::build`] to initialize the client.
 ///
 /// ```rust
 /// let builder = reqwest::Client::builder().timeout(std::time::Duration::from_secs(5));
@@ -48,6 +44,7 @@ pub fn client(builder: reqwest::ClientBuilder) -> ClientBuilder {
         middleware: ClientPropagation::default(),
     }
 }
+
 /// Configures a client for trusted destinations.
 pub struct ClientBuilder {
     builder: reqwest::ClientBuilder,
@@ -60,15 +57,19 @@ impl ClientBuilder {
         self.middleware.protocols.baggage = enabled;
         self
     }
+
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
         self.middleware.protocols.trace_context = enabled;
         self
     }
-}
 
-impl ClientBuilder {
-    /// Builds the client, limiting redirects to the original origin when forwarding.
+    /// Builds the client. When either protocol is enabled, the client follows only
+    /// same-origin redirects. Disabling both preserves the original redirect policy.
+    ///
+    /// # Errors
+    ///
+    /// Returns the reqwest error if client initialization fails.
     pub fn build(self) -> std::result::Result<ClientWithMiddleware, reqwest::Error> {
         let builder = self.builder;
         if !self.middleware.protocols.trace_context && !self.middleware.protocols.baggage {
@@ -115,6 +116,7 @@ impl ClientPropagation {
         self.protocols.baggage = enabled;
         self
     }
+
     /// Enables or disables W3C Trace Context. Enabled by default.
     pub fn trace_context(mut self, enabled: bool) -> Self {
         self.protocols.trace_context = enabled;
