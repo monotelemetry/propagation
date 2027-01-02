@@ -246,7 +246,7 @@ dependencies = [
 [[package]]
 name = "baggage"
 version = "0.0.4"
-source = "git+https://github.com/monotelemetry/baggage?rev=f9c7e2be6b47599d0594ac81eaedcb9fd2e34706#f9c7e2be6b47599d0594ac81eaedcb9fd2e34706"
+source = "git+https://github.com/monotelemetry/baggage?rev=b3c4c706f943a37159599d4c38d9e826ebce1130#b3c4c706f943a37159599d4c38d9e826ebce1130"
 dependencies = [
  "scopes",
 ]
@@ -1350,7 +1350,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scopes"
 version = "0.0.2"
-source = "git+https://github.com/monotelemetry/scopes?rev=ba3a700660dc5906ac95164244afb91c3d692b9a#ba3a700660dc5906ac95164244afb91c3d692b9a"
+source = "git+https://github.com/monotelemetry/scopes?rev=f20a36046184eb8f352f5f95ea6a4e72c3b25623#f20a36046184eb8f352f5f95ea6a4e72c3b25623"
 
 [[package]]
 name = "semver"
@@ -1702,7 +1702,7 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 [[package]]
 name = "tracecontext"
 version = "0.0.2"
-source = "git+https://github.com/monotelemetry/tracecontext?rev=3740dcbc68c1f44477b5ea75d42e71abfdf12822#3740dcbc68c1f44477b5ea75d42e71abfdf12822"
+source = "git+https://github.com/monotelemetry/tracecontext?rev=401feceab3dae6195cfc28bdeaed35bed36be9e0#401feceab3dae6195cfc28bdeaed35bed36be9e0"
 dependencies = [
  "scopes",
 ]
