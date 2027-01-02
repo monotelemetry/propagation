@@ -54,7 +54,8 @@ impl Protocols {
         self
     }
 
-    /// Derives the request scope. Return all values for a field in wire order.
+    /// Derives the request scope. Match header names case-insensitively
+    /// and return all values for each field in wire order.
     /// Incoming Baggage fills missing keys. With no valid members, an unbound
     /// scope stays unbound and an explicitly empty binding stays empty.
     /// A valid version 00 `traceparent` replaces the inherited trace. A missing,
@@ -90,7 +91,11 @@ impl Protocols {
         scope
     }
 
-    /// Returns only the header fields to replace. Preserve all other outgoing fields.
+    /// Returns only the outgoing headers that need to change.
+    ///
+    /// Match header names case-insensitively and return all values in wire order.
+    /// For each returned header, replace every existing value with the single
+    /// returned value. Preserve all other headers.
     /// Existing Baggage members take precedence. If either trace header is present,
     /// the result omits both `traceparent` and `tracestate`.
     pub fn inject<'a, 's, I>(
