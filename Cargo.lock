@@ -246,7 +246,7 @@ dependencies = [
 [[package]]
 name = "baggage"
 version = "0.0.4"
-source = "git+https://github.com/monotelemetry/baggage?rev=b3c4c706f943a37159599d4c38d9e826ebce1130#b3c4c706f943a37159599d4c38d9e826ebce1130"
+source = "git+https://github.com/monotelemetry/baggage?rev=adc6b542b2f62eafb562f707a1500aef629d6383#adc6b542b2f62eafb562f707a1500aef629d6383"
 dependencies = [
  "scopes",
 ]
@@ -1702,7 +1702,7 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 [[package]]
 name = "tracecontext"
 version = "0.0.2"
-source = "git+https://github.com/monotelemetry/tracecontext?rev=401feceab3dae6195cfc28bdeaed35bed36be9e0#401feceab3dae6195cfc28bdeaed35bed36be9e0"
+source = "git+https://github.com/monotelemetry/tracecontext?rev=3487fc03dabbe1ddc60c6b1970c83535e7abac05#3487fc03dabbe1ddc60c6b1970c83535e7abac05"
 dependencies = [
  "scopes",
 ]

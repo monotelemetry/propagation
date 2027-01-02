@@ -16,37 +16,21 @@ use std::io::Read;
 use std::io::Write;
 
 use propagation_reqwest::client;
+use reqwest::redirect::Policy;
+use scopes::ScopedExt;
+
 #[tokio::test]
 async fn protocol_selection_controls_outgoing_headers() {
     let base = scopes::Scope::current().with(baggage::Baggage::from([("file_id", "F42")]));
-    let request = tracecontext::propagation::receive(&base, |k| {
-        (k == "traceparent")
-            .then_some(b"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01".as_slice())
-    });
-    use scopes::ScopedExt;
+    let parent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    let request = base.with(tracecontext::TraceContext::from_headers(parent, None).unwrap());
     for (cfg, b, t) in [
-        (client(reqwest::Client::builder().no_proxy()), true, true),
+        (client(), true, true),
+        (client().baggage(false), false, true),
+        (client().trace_context(false), true, false),
+        (client().baggage(false).trace_context(false), false, false),
         (
-            client(reqwest::Client::builder().no_proxy()).baggage(false),
-            false,
-            true,
-        ),
-        (
-            client(reqwest::Client::builder().no_proxy()).trace_context(false),
-            true,
-            false,
-        ),
-        (
-            client(reqwest::Client::builder().no_proxy())
-                .baggage(false)
-                .trace_context(false),
-            false,
-            false,
-        ),
-        (
-            client(reqwest::Client::builder().no_proxy())
-                .trace_context(false)
-                .trace_context(true),
+            client().trace_context(false).trace_context(true),
             true,
             true,
         ),
@@ -76,4 +60,55 @@ async fn protocol_selection_controls_outgoing_headers() {
         assert_eq!(out.contains("baggage: file_id=f42"), b);
         assert_eq!(out.contains("traceparent:"), t);
     }
+}
+
+#[tokio::test]
+async fn default_client_stays_on_origin_and_custom_client_keeps_redirects_disabled() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let other = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let external = format!("http://{}/private", other.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        for location in [Some("/next"), None, Some(external.as_str()), Some("/next")] {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut reader = std::io::BufReader::new(&stream);
+            for line in std::io::BufRead::lines(&mut reader) {
+                if line.unwrap().is_empty() {
+                    break;
+                }
+            }
+            let status = match location {
+                Some(target) => format!("302 Found\r\nLocation: {target}"),
+                None => "204 No Content".to_owned(),
+            };
+            write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+        }
+    });
+    let default = client().build().unwrap();
+    let timeout = std::time::Duration::from_secs(5);
+    let same = default.get(&url).timeout(timeout).send().await.unwrap();
+    assert_eq!(same.status(), 204);
+    assert_eq!(same.url().path(), "/next");
+    let cross = default.get(&url).timeout(timeout).send().await.unwrap();
+    assert_eq!(cross.status(), 302);
+    other.set_nonblocking(true).unwrap();
+    assert_eq!(
+        other.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+
+    let http = reqwest::Client::builder()
+        .redirect(Policy::none())
+        .build()
+        .unwrap();
+    let custom = reqwest_middleware::ClientBuilder::new(http)
+        .with(client())
+        .build();
+    let response = custom.get(&url).timeout(timeout).send().await.unwrap();
+    assert_eq!(response.status(), 302);
+    server.join().unwrap();
 }

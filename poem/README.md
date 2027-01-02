@@ -1,6 +1,6 @@
 # propagation-poem
 
-Extract W3C Baggage and Trace Context for requests to a trusted Poem endpoint. Each request gets a separate scope.
+Extract W3C Baggage and Trace Context for requests to a trusted Poem endpoint. Each request gets a separate scope. The middleware restores that scope whenever Poem polls or drops the response body, including after the handler returns.
 
 ```sh
 cargo add propagation-poem poem
