@@ -14,7 +14,7 @@
 
 [package]
 name = "propagation-actix"
-version = "0.0.1"
+version = "0.1.0"
 
 description = "W3C Baggage and Trace Context propagation for Actix Web and awc."
 documentation = "https://docs.rs/propagation-actix"

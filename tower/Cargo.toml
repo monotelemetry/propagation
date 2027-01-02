@@ -14,7 +14,7 @@
 
 [package]
 name = "propagation-tower"
-version = "0.0.1"
+version = "0.1.0"
 
 description = "W3C Baggage and Trace Context propagation for Tower services and clients."
 documentation = "https://docs.rs/propagation-tower"

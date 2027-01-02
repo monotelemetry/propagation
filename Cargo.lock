@@ -245,8 +245,8 @@ dependencies = [
 
 [[package]]
 name = "baggage"
-version = "0.0.4"
-source = "git+https://github.com/monotelemetry/baggage?rev=1abeb0581c1520270e28c49ba7cf788b3844cb2d#1abeb0581c1520270e28c49ba7cf788b3844cb2d"
+version = "0.1.0"
+source = "git+https://github.com/monotelemetry/baggage?rev=e5e31dee99e98a70e99e17f48ecbb44c2097afe0#e5e31dee99e98a70e99e17f48ecbb44c2097afe0"
 dependencies = [
  "scopes",
 ]
@@ -1127,7 +1127,7 @@ dependencies = [
 
 [[package]]
 name = "propagation"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "baggage",
  "scopes",
@@ -1136,7 +1136,7 @@ dependencies = [
 
 [[package]]
 name = "propagation-actix"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "actix-http",
  "actix-service",
@@ -1149,7 +1149,7 @@ dependencies = [
 
 [[package]]
 name = "propagation-poem"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "http 1.6.0",
  "http-body",
@@ -1161,7 +1161,7 @@ dependencies = [
 
 [[package]]
 name = "propagation-reqwest"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "async-trait",
  "baggage",
@@ -1176,7 +1176,7 @@ dependencies = [
 
 [[package]]
 name = "propagation-tower"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "baggage",
  "http 1.6.0",
@@ -1349,8 +1349,8 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "scopes"
-version = "0.0.2"
-source = "git+https://github.com/monotelemetry/scopes?rev=50d7887d1d615abdbed2b13fb8d3aba22343e96d#50d7887d1d615abdbed2b13fb8d3aba22343e96d"
+version = "0.1.0"
+source = "git+https://github.com/monotelemetry/scopes?rev=062348393af94d78ec46a1ac37ed64117c7fb3b6#062348393af94d78ec46a1ac37ed64117c7fb3b6"
 
 [[package]]
 name = "semver"
@@ -1701,8 +1701,8 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracecontext"
-version = "0.0.2"
-source = "git+https://github.com/monotelemetry/tracecontext?rev=51e34bb4ec6074b3becabd393c6b4c02311bba61#51e34bb4ec6074b3becabd393c6b4c02311bba61"
+version = "0.1.0"
+source = "git+https://github.com/monotelemetry/tracecontext?rev=a4882bbf5032625a1d90897ee0a7a259822de0a0#a4882bbf5032625a1d90897ee0a7a259822de0a0"
 dependencies = [
  "scopes",
 ]
