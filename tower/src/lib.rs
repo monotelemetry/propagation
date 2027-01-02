@@ -62,7 +62,8 @@ pub fn client_layer() -> ClientLayer {
 }
 
 impl ClientLayer {
-    /// Merges missing Baggage fields into an outgoing request and preserves explicit trace headers.
+    /// Merges missing Baggage fields from the current scope and preserves explicit trace headers.
+    /// If the transport follows redirects, check each destination before forwarding headers.
     ///
     /// ```rust
     /// use baggage::Baggage;

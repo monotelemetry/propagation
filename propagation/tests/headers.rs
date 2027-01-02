@@ -66,6 +66,18 @@ fn receiving_no_valid_members_preserves_the_baggage_binding() {
 }
 
 #[test]
+fn valid_members_fill_an_explicitly_empty_binding() {
+    let base = Scope::new().with(Baggage::new());
+    let incoming = b"file=42;tag";
+    let request = Protocols::default().receive(&base, |name| {
+        (name == "baggage").then_some(incoming.as_slice())
+    });
+    let bag = Baggage::from_scope(&request).unwrap();
+    assert_eq!(bag.to_header().unwrap().as_bytes(), incoming);
+    assert_eq!(Baggage::from_scope(&base), Some(&Baggage::new()));
+}
+
+#[test]
 fn repeated_baggage_headers_combine_once_without_a_local_binding() {
     let protocols = Protocols::default().trace_context(false);
     let scope = Scope::new();

@@ -55,9 +55,10 @@ impl Protocols {
     }
 
     /// Derives the request scope. Return all values for a field in wire order.
-    /// Incoming Baggage fills missing keys in the base scope. A valid version 00
-    /// `traceparent` replaces the inherited trace. A missing, repeated or invalid
-    /// parent clears it, including any inherited `tracestate`.
+    /// Incoming Baggage fills missing keys. With no valid members, an unbound
+    /// scope stays unbound and an explicitly empty binding stays empty.
+    /// A valid version 00 `traceparent` replaces the inherited trace. A missing,
+    /// repeated or invalid parent clears it, including any inherited `tracestate`.
     pub fn receive<'a, I>(&self, base: &Scope, values: impl Fn(&'static str) -> I) -> Scope
     where
         I: IntoIterator<Item = &'a [u8]>,
@@ -67,7 +68,9 @@ impl Protocols {
             && let Ok(mut incoming) = Baggage::extract(values(BAGGAGE))
             && !incoming.is_empty()
         {
-            if let Some(local) = Baggage::from_scope(base) {
+            if let Some(local) = Baggage::from_scope(base)
+                && !local.is_empty()
+            {
                 incoming.retain(|k, _| local.get(k).is_none());
                 if !incoming.is_empty() {
                     let mut merged = local.clone();
@@ -89,7 +92,7 @@ impl Protocols {
 
     /// Returns only the header fields to replace. Preserve all other outgoing fields.
     /// Existing Baggage members take precedence. If either trace header is present,
-    /// the transport should leave both trace headers untouched.
+    /// the result omits both `traceparent` and `tracestate`.
     pub fn inject<'a, 's, I>(
         &self,
         scope: &'s Scope,
